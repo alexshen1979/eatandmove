@@ -47,7 +47,9 @@ git remote add origin https://github.com/alexshen1979/eatandmove.git
 如果本机安装并登录了 GitHub CLI：
 
 ```bash
-gh repo create alexshen1979/eatandmove --public --source . --remote origin --push
+gh auth login
+gh repo create alexshen1979/eatandmove --public --description "吃了别躺 - 微信小程序与管理后台 MVP"
+git push -u origin main
 ```
 
 如果使用 GitHub Personal Access Token：
