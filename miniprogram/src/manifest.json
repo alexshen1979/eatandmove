@@ -1,0 +1,17 @@
+{
+  "name": "吃了别躺",
+  "appid": "__UNI__EATMOVE",
+  "description": "懒人减脂搭子",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false
+    },
+    "usingComponents": true
+  },
+  "uniStatistics": {
+    "enable": false
+  }
+}

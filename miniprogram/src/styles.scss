@@ -1,0 +1,92 @@
+page {
+  min-height: 100%;
+  background: #f5f7f3;
+  color: #233126;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+view,
+text,
+button,
+input,
+textarea,
+picker {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 1.2;
+
+  &::after {
+    border: 0;
+  }
+}
+
+.page {
+  min-height: 100vh;
+  padding: 28rpx 28rpx 48rpx;
+}
+
+.card {
+  border: 2rpx solid #dfe8dd;
+  border-radius: 16rpx;
+  background: #fff;
+  padding: 28rpx;
+}
+
+.section-title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #19351f;
+}
+
+.muted {
+  color: #6d7b70;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.primary-btn,
+.secondary-btn,
+.plain-btn,
+.danger-btn {
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.primary-btn {
+  background: #245c37;
+  color: #fff;
+}
+
+.secondary-btn {
+  background: #f1c753;
+  color: #243126;
+}
+
+.plain-btn {
+  border: 2rpx solid #d7e2d6;
+  background: #fff;
+  color: #245c37;
+}
+
+.danger-btn {
+  background: #fff4ef;
+  color: #b85c38;
+}
+
+.grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18rpx;
+}

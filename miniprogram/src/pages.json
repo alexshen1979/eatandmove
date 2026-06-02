@@ -1,0 +1,80 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "吃了别躺"
+      }
+    },
+    {
+      "path": "pages/onboarding/index",
+      "style": {
+        "navigationBarTitleText": "新用户建档"
+      }
+    },
+    {
+      "path": "pages/rescue/index",
+      "style": {
+        "navigationBarTitleText": "救回来"
+      }
+    },
+    {
+      "path": "pages/buddy/index",
+      "style": {
+        "navigationBarTitleText": "搭子"
+      }
+    },
+    {
+      "path": "pages/review/index",
+      "style": {
+        "navigationBarTitleText": "7 天复盘"
+      }
+    },
+    {
+      "path": "pages/profile/index",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    },
+    {
+      "path": "pages/agreement/index",
+      "style": {
+        "navigationBarTitleText": "协议与隐私"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#68796b",
+    "selectedColor": "#245c37",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "今日"
+      },
+      {
+        "pagePath": "pages/rescue/index",
+        "text": "救回来"
+      },
+      {
+        "pagePath": "pages/buddy/index",
+        "text": "搭子"
+      },
+      {
+        "pagePath": "pages/review/index",
+        "text": "复盘"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "吃了别躺",
+    "navigationBarBackgroundColor": "#f5f7f3",
+    "backgroundColor": "#f5f7f3"
+  }
+}
