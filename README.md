@@ -35,3 +35,24 @@ npm run dev:miniprogram
 npm test
 npm run build
 ```
+
+## GitHub 发布
+
+当前本地仓库远端已配置为：
+
+```bash
+git remote add origin https://github.com/alexshen1979/eatandmove.git
+```
+
+如果本机安装并登录了 GitHub CLI：
+
+```bash
+gh repo create alexshen1979/eatandmove --public --source . --remote origin --push
+```
+
+如果使用 GitHub Personal Access Token：
+
+```bash
+GITHUB_TOKEN=你的token node -e "fetch('https://api.github.com/user/repos',{method:'POST',headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,'Content-Type':'application/json','User-Agent':'eatandmove'},body:JSON.stringify({name:'eatandmove',private:false,description:'吃了别躺 - 微信小程序与管理后台 MVP'})}).then(async r=>console.log(r.status,await r.text()))"
+git push -u origin main
+```
