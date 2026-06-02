@@ -32,6 +32,9 @@ export const api = {
   users: {
     list: () => http.get('/admin/users'),
   },
+  orders: {
+    list: () => http.get('/admin/orders'),
+  },
   tasks: {
     list: () => http.get('/admin/tasks'),
     templates: () => http.get('/admin/task-templates'),

@@ -7,19 +7,24 @@ import {
   acceptBuddyInvite,
   adminDashboard,
   adminDeleteTaskTemplate,
+  adminListOrders,
   adminListUsers,
   adminState,
   adminUpsertTaskTemplate,
   checkIn,
   completeRescuePlan,
   createBuddyInvite,
+  createOrder,
   createRescuePlan,
   deleteUserData,
   downgradeLegTask,
   ensureTodayTask,
   getUser,
   listBuddyInfo,
+  listMembershipPlans,
+  listUserOrders,
   loginOrCreateUser,
+  payOrder,
   review7Days,
   runReminderCheck,
   sendSupportCard,
@@ -172,6 +177,25 @@ router.get('/public-config', async (ctx) => {
   };
 });
 
+router.get('/membership/plans', async (ctx) => {
+  ctx.body = { success: true, data: await listMembershipPlans() };
+});
+
+router.post('/orders', requireUser, async (ctx) => {
+  const body = z.object({ planId: z.string() }).parse(ctx.request.body);
+  const order = await createOrder(ctx.state.auth!.id, body.planId);
+  ctx.body = { success: true, data: order };
+});
+
+router.post('/orders/:orderNo/mock-pay', requireUser, async (ctx) => {
+  const order = await payOrder(ctx.state.auth!.id, ctx.params.orderNo);
+  ctx.body = { success: true, data: order };
+});
+
+router.get('/orders', requireUser, async (ctx) => {
+  ctx.body = { success: true, data: await listUserOrders(ctx.state.auth!.id) };
+});
+
 router.post('/admin/admins/login', async (ctx) => {
   const body = z.object({ username: z.string(), password: z.string() }).parse(ctx.request.body);
   if (body.username !== config.adminUsername || body.password !== config.adminPassword) {
@@ -192,6 +216,10 @@ router.get('/admin/dashboard', requireAdmin, async (ctx) => {
 
 router.get('/admin/users', requireAdmin, async (ctx) => {
   ctx.body = { success: true, data: await adminListUsers() };
+});
+
+router.get('/admin/orders', requireAdmin, async (ctx) => {
+  ctx.body = { success: true, data: await adminListOrders() };
 });
 
 router.get('/admin/tasks', requireAdmin, async (ctx) => {

@@ -5,6 +5,7 @@ import type {
   BuddyRelation,
   DailyTask,
   DatabaseState,
+  Order,
   RescuePlan,
   RescueTrigger,
   TaskTemplate,
@@ -165,7 +166,10 @@ export async function completeRescuePlan(userId: string, planId: string) {
 
 export async function createBuddyInvite(userId: string) {
   const db = await store.load();
-  findUser(db, userId);
+  const user = findUser(db, userId);
+  if (!hasActiveMembership(user)) {
+    throw new AppError('绑定搭子需要先开通 7 天监督权益', 402);
+  }
   let relation = db.buddyRelations.find(
     (item) => item.userId === userId && ['pending', 'active'].includes(item.status),
   );
@@ -247,6 +251,63 @@ export async function sendSupportCard(fromUserId: string, toUserId: string, card
   db.buddyNudges.push(nudge);
   await store.save();
   return nudge;
+}
+
+export async function listMembershipPlans() {
+  const db = await store.load();
+  return db.config.membershipPlans.filter((item) => item.enabled);
+}
+
+export async function createOrder(userId: string, planId: string) {
+  const db = await store.load();
+  findUser(db, userId);
+  const plan = db.config.membershipPlans.find((item) => item.id === planId && item.enabled);
+  if (!plan) throw new AppError('会员方案不存在或已下架', 404);
+  const now = nowIso();
+  const order: Order = {
+    id: id('order'),
+    orderNo: `EM${Date.now()}${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
+    userId,
+    planId: plan.id,
+    planName: plan.name,
+    amountCents: plan.priceCents,
+    status: 'pending',
+    createdAt: now,
+    updatedAt: now,
+  };
+  db.orders.push(order);
+  await store.save();
+  return order;
+}
+
+export async function payOrder(userId: string, orderNo: string) {
+  const db = await store.load();
+  const user = findUser(db, userId);
+  const order = db.orders.find((item) => item.orderNo === orderNo && item.userId === userId);
+  if (!order) throw new AppError('订单不存在', 404);
+  if (order.status === 'paid') return order;
+  const plan = db.config.membershipPlans.find((item) => item.id === order.planId);
+  if (!plan) throw new AppError('会员方案不存在', 404);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + plan.durationDays * 24 * 60 * 60 * 1000);
+  order.status = 'paid';
+  order.paidAt = now.toISOString();
+  order.updatedAt = nowIso();
+  user.membership = {
+    planId: plan.id,
+    planName: plan.name,
+    startedAt: now.toISOString(),
+    expiresAt: expiresAt.toISOString(),
+  };
+  user.updatedAt = nowIso();
+  await store.save();
+  return order;
+}
+
+export async function listUserOrders(userId: string) {
+  const db = await store.load();
+  findUser(db, userId);
+  return db.orders.filter((item) => item.userId === userId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function listBuddyInfo(userId: string) {
@@ -378,6 +439,16 @@ export async function adminListUsers() {
   });
 }
 
+export async function adminListOrders() {
+  const db = await store.load();
+  return db.orders
+    .map((order) => ({
+      ...order,
+      user: publicUser(findUser(db, order.userId)),
+    }))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export async function adminState() {
   return store.load();
 }
@@ -475,6 +546,11 @@ function publicUser(user: User) {
     nickname: user.nickname,
     profileCompleted: user.profileCompleted,
   };
+}
+
+function hasActiveMembership(user: User) {
+  if (!user.membership?.expiresAt) return false;
+  return new Date(user.membership.expiresAt).getTime() > Date.now();
 }
 
 function buildReviewCopy(mouthSteadyDays: number, noLyingDays: number, rescuedCount: number) {

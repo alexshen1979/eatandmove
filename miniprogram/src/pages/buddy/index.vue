@@ -17,6 +17,17 @@
       <template v-else>
         <text class="section-title">7 天挑战需要一个拉你回来的人</text>
         <text class="muted">搭子不能自由输入，只能发送固定支持卡。</text>
+        <view v-if="!hasMembership" class="plans">
+          <button
+            v-for="plan in plans"
+            :key="plan.id"
+            class="plan"
+            @click="buy(plan.id)"
+          >
+            <text>{{ plan.name }}</text>
+            <text>￥{{ (plan.priceCents / 100).toFixed(0) }}</text>
+          </button>
+        </view>
         <button class="primary-btn actions" @click="invite">邀请搭子</button>
       </template>
     </view>
@@ -40,26 +51,43 @@
 
 <script setup lang="ts">
 import { onShow } from '@dcloudio/uni-app';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { api } from '../../utils/api';
 import { useUserStore } from '../../utils/user';
 
 const store = useUserStore();
 const info = ref<any>();
 const inviteCode = ref('');
+const plans = ref<any[]>([]);
+const hasMembership = computed(() => {
+  const expiresAt = store.user?.membership?.expiresAt;
+  return expiresAt ? new Date(expiresAt).getTime() > Date.now() : false;
+});
 
 onShow(load);
 
 async function load() {
   await store.bootstrap();
-  const res: any = await api.buddies.me();
+  const [res, planRes]: any[] = await Promise.all([api.buddies.me(), api.membership.plans()]);
   info.value = res.data;
+  plans.value = planRes.data;
 }
 
 async function invite() {
-  const res: any = await api.buddies.invite();
-  info.value = { ...(info.value || {}), relation: res.data };
-  copyInvite();
+  try {
+    const res: any = await api.buddies.invite();
+    info.value = { ...(info.value || {}), relation: res.data };
+    copyInvite();
+  } catch (err: any) {
+    uni.showToast({ title: err.message || '请先开通监督权益', icon: 'none' });
+  }
+}
+
+async function buy(planId: string) {
+  const orderRes: any = await api.membership.createOrder(planId);
+  await api.membership.mockPay(orderRes.data.orderNo);
+  await store.refreshProfile();
+  uni.showToast({ title: '已开通监督' });
 }
 
 function copyInvite() {
@@ -108,6 +136,26 @@ async function sendCard(card: string) {
 
 .actions {
   margin-top: 22rpx;
+}
+
+.plans {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  margin-top: 20rpx;
+}
+
+.plan {
+  min-height: 88rpx;
+  padding: 0 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 14rpx;
+  background: #fff7d8;
+  color: #243126;
+  font-size: 27rpx;
+  font-weight: 800;
 }
 
 .code {

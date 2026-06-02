@@ -9,6 +9,8 @@
 - `miniprogram`：UniApp 微信小程序，源码在 `miniprogram/src`。
 - `吃了别躺_MVP产品设计与需求文档.md`：产品需求文档。
 
+MVP 已包含轻量商业化闭环：小程序可选择 8 元 7 天监督或 12 元月度监督，并通过模拟支付开通搭子权益；正式上线前将 `/orders/:orderNo/mock-pay` 替换为微信支付下单与回调。
+
 ## 本地启动
 
 ```bash

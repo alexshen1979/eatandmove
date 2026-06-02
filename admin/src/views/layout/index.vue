@@ -35,6 +35,7 @@ import {
   DataBoard,
   Files,
   HelpFilled,
+  Money,
   Setting,
   SwitchButton,
   Tickets,
@@ -49,6 +50,7 @@ const store = useAdminStore();
 const menu = [
   { path: '/dashboard', title: '数据大盘', icon: DataBoard },
   { path: '/users', title: '用户管理', icon: User },
+  { path: '/orders', title: '订单管理', icon: Money },
   { path: '/tasks', title: '每日任务', icon: Tickets },
   { path: '/rescue', title: '救回来模板', icon: HelpFilled },
   { path: '/buddies', title: '搭子监督', icon: Files },

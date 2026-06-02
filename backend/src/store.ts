@@ -175,6 +175,7 @@ const defaultConfig: AppConfig = {
       name: '7 天搭子监督',
       priceCents: 800,
       description: '解锁绑定搭子、7 天监督和未打卡提醒搭子。',
+      durationDays: 7,
       enabled: true,
     },
     {
@@ -182,6 +183,7 @@ const defaultConfig: AppConfig = {
       name: '月度监督',
       priceCents: 1200,
       description: '包含搭子监督、救回来方案、7 天复盘和自定义提醒。',
+      durationDays: 30,
       enabled: true,
     },
   ],
@@ -199,6 +201,7 @@ export function createInitialState(): DatabaseState {
     buddyRelations: [],
     buddyNudges: [],
     reminderEvents: [],
+    orders: [],
     config: defaultConfig,
   };
 }
@@ -241,6 +244,7 @@ function mergeState(input: Partial<DatabaseState>): DatabaseState {
     buddyRelations: input.buddyRelations || [],
     buddyNudges: input.buddyNudges || [],
     reminderEvents: input.reminderEvents || [],
+    orders: input.orders || [],
     config: { ...initial.config, ...(input.config || {}) },
   };
 }

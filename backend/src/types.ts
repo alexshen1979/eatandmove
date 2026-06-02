@@ -31,10 +31,18 @@ export interface User {
   profileCompleted: boolean;
   profile?: UserProfile;
   buddyId?: string;
+  membership?: UserMembership;
   blockedBuddyIds: string[];
   dataDeletedAt?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface UserMembership {
+  planId: string;
+  planName: string;
+  startedAt: string;
+  expiresAt: string;
 }
 
 export interface TaskTemplate {
@@ -128,7 +136,21 @@ export interface MembershipPlan {
   name: string;
   priceCents: number;
   description: string;
+  durationDays: number;
   enabled: boolean;
+}
+
+export interface Order {
+  id: string;
+  orderNo: string;
+  userId: string;
+  planId: string;
+  planName: string;
+  amountCents: number;
+  status: 'pending' | 'paid' | 'closed';
+  paidAt?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AppConfig {
@@ -150,5 +172,6 @@ export interface DatabaseState {
   buddyRelations: BuddyRelation[];
   buddyNudges: BuddyNudge[];
   reminderEvents: ReminderEvent[];
+  orders: Order[];
   config: AppConfig;
 }

@@ -5,6 +5,7 @@ import bodyParser from 'koa-bodyparser';
 import { config } from './config.js';
 import { errorHandler } from './errors.js';
 import { router } from './routes.js';
+import { startScheduler } from './scheduler.js';
 
 export function createApp() {
   const app = new Koa();
@@ -18,9 +19,12 @@ export function createApp() {
   return app;
 }
 
-if (process.env.NODE_ENV !== 'test') {
+const isDirectRun = Boolean(process.argv[1]?.endsWith('/src/app.ts') || process.argv[1]?.endsWith('/dist/app.js'));
+
+if (process.env.NODE_ENV !== 'test' && isDirectRun) {
   const app = createApp();
   app.listen(config.port, () => {
     console.log(`吃了别躺后端服务已启动：http://localhost:${config.port}`);
+    startScheduler();
   });
 }

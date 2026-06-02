@@ -10,6 +10,7 @@ const routes = [
     children: [
       { path: 'dashboard', component: () => import('@/views/dashboard/index.vue'), meta: { title: '数据大盘' } },
       { path: 'users', component: () => import('@/views/users/index.vue'), meta: { title: '用户管理' } },
+      { path: 'orders', component: () => import('@/views/orders/index.vue'), meta: { title: '订单管理' } },
       { path: 'tasks', component: () => import('@/views/tasks/index.vue'), meta: { title: '每日任务' } },
       { path: 'rescue', component: () => import('@/views/rescue/index.vue'), meta: { title: '救回来模板' } },
       { path: 'buddies', component: () => import('@/views/buddies/index.vue'), meta: { title: '搭子监督' } },

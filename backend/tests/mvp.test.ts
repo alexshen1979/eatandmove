@@ -98,6 +98,23 @@ describe('吃了别躺 MVP API', () => {
     await profile(userToken, '主人');
     await profile(buddyToken, '搭子');
 
+    const rejectedInvite = await request(app).post('/api/v1/buddies/invite').set('Authorization', `Bearer ${userToken}`).send();
+    expect(rejectedInvite.status).toBe(402);
+
+    const plans = await request(app).get('/api/v1/membership/plans');
+    expect(plans.status).toBe(200);
+    const order = await request(app)
+      .post('/api/v1/orders')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ planId: plans.body.data[0].id });
+    expect(order.status).toBe(200);
+    const paid = await request(app)
+      .post(`/api/v1/orders/${order.body.data.orderNo}/mock-pay`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send();
+    expect(paid.status).toBe(200);
+    expect(paid.body.data.status).toBe('paid');
+
     const invite = await request(app).post('/api/v1/buddies/invite').set('Authorization', `Bearer ${userToken}`).send();
     expect(invite.status).toBe(200);
 
@@ -123,6 +140,12 @@ describe('吃了别躺 MVP API', () => {
       .send();
     expect(reminders.status).toBe(200);
     expect(reminders.body.data.length).toBeGreaterThan(0);
+
+    const adminOrders = await request(app)
+      .get('/api/v1/admin/orders')
+      .set('Authorization', `Bearer ${admin.body.data.token}`);
+    expect(adminOrders.status).toBe(200);
+    expect(adminOrders.body.data[0].status).toBe('paid');
   });
 
   it('管理后台大盘和 7 天复盘返回关键指标', async () => {

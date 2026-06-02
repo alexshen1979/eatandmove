@@ -49,6 +49,12 @@ export const api = {
   review: {
     sevenDays: () => request('/review/7-days'),
   },
+  membership: {
+    plans: () => request('/membership/plans'),
+    createOrder: (planId: string) => request('/orders', 'POST', { planId }),
+    mockPay: (orderNo: string) => request(`/orders/${orderNo}/mock-pay`, 'POST'),
+    orders: () => request('/orders'),
+  },
   config: {
     public: () => request('/public-config'),
   },
