@@ -131,6 +131,25 @@ describe('吃了别躺 MVP API', () => {
       .send({ toUserId: accept.body.data.userId, cardType: '回来就行' });
     expect(nudge.status).toBe(200);
 
+    const remindersSetting = await request(app)
+      .put('/api/v1/profile/reminders')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ reminderTime: '20:45', mealReminderEnabled: false, buddyReminderEnabled: true });
+    expect(remindersSetting.status).toBe(200);
+    expect(remindersSetting.body.data.profile.reminderTime).toBe('20:45');
+
+    const report = await request(app)
+      .post('/api/v1/buddies/report')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ reason: '固定支持卡仍造成不适' });
+    expect(report.status).toBe(200);
+
+    const blockedNudge = await request(app)
+      .post('/api/v1/buddies/cards')
+      .set('Authorization', `Bearer ${buddyToken}`)
+      .send({ toUserId: accept.body.data.userId, cardType: '回来就行' });
+    expect(blockedNudge.status).toBe(403);
+
     const admin = await request(app)
       .post('/api/v1/admin/admins/login')
       .send({ username: 'admin', password: 'eatandmove2026' });
@@ -146,6 +165,12 @@ describe('吃了别躺 MVP API', () => {
       .set('Authorization', `Bearer ${admin.body.data.token}`);
     expect(adminOrders.status).toBe(200);
     expect(adminOrders.body.data[0].status).toBe('paid');
+
+    const reports = await request(app)
+      .get('/api/v1/admin/buddy-reports')
+      .set('Authorization', `Bearer ${admin.body.data.token}`);
+    expect(reports.status).toBe(200);
+    expect(reports.body.data[0].reason).toContain('不适');
   });
 
   it('管理后台大盘和 7 天复盘返回关键指标', async () => {

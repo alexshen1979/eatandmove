@@ -49,6 +49,7 @@ export const api = {
   buddies: {
     list: () => http.get('/admin/buddies'),
     nudges: () => http.get('/admin/nudges'),
+    reports: () => http.get('/admin/buddy-reports'),
   },
   checkins: {
     list: () => http.get('/admin/checkins'),

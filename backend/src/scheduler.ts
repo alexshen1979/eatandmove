@@ -25,7 +25,10 @@ async function tick() {
   const current = `${hh}:${mm}`;
   const date = todayKey(now);
   const key = `${date}_${current}`;
-  if (current !== db.config.defaultReminderTime || key === lastRunKey) return;
+  const hasUsersAtCurrentTime = db.users.some(
+    (user) => user.profileCompleted && !user.dataDeletedAt && (user.profile?.reminderTime || db.config.defaultReminderTime) === current,
+  );
+  if (!hasUsersAtCurrentTime || key === lastRunKey) return;
   lastRunKey = key;
-  await runReminderCheck(date);
+  await runReminderCheck(date, current);
 }

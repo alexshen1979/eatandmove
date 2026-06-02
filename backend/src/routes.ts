@@ -7,6 +7,7 @@ import {
   acceptBuddyInvite,
   adminDashboard,
   adminDeleteTaskTemplate,
+  adminListBuddyReports,
   adminListOrders,
   adminListUsers,
   adminState,
@@ -25,11 +26,13 @@ import {
   listUserOrders,
   loginOrCreateUser,
   payOrder,
+  reportBuddy,
   review7Days,
   runReminderCheck,
   sendSupportCard,
   swapMouthTask,
   unbindBuddy,
+  updateReminderSettings,
   upsertProfile,
 } from './services.js';
 import { profileSchema, rescueTemplateSchema, rescueTriggerSchema, taskTemplateSchema } from './schemas.js';
@@ -75,6 +78,18 @@ router.post('/profile', requireUser, async (ctx) => {
 
 router.delete('/profile/data', requireUser, async (ctx) => {
   const user = await deleteUserData(ctx.state.auth!.id);
+  ctx.body = { success: true, data: user };
+});
+
+router.put('/profile/reminders', requireUser, async (ctx) => {
+  const body = z
+    .object({
+      reminderTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+      buddyReminderEnabled: z.boolean().optional(),
+      mealReminderEnabled: z.boolean().optional(),
+    })
+    .parse(ctx.request.body);
+  const user = await updateReminderSettings(ctx.state.auth!.id, body);
   ctx.body = { success: true, data: user };
 });
 
@@ -147,6 +162,12 @@ router.post('/buddies/accept', requireUser, async (ctx) => {
 router.delete('/buddies/me', requireUser, async (ctx) => {
   const relations = await unbindBuddy(ctx.state.auth!.id);
   ctx.body = { success: true, data: relations };
+});
+
+router.post('/buddies/report', requireUser, async (ctx) => {
+  const body = z.object({ reason: z.string().trim().min(1).max(120) }).parse(ctx.request.body);
+  const report = await reportBuddy(ctx.state.auth!.id, body.reason);
+  ctx.body = { success: true, data: report };
 });
 
 router.post('/buddies/cards', requireUser, async (ctx) => {
@@ -274,6 +295,10 @@ router.get('/admin/buddies', requireAdmin, async (ctx) => {
 router.get('/admin/nudges', requireAdmin, async (ctx) => {
   const db = await store.load();
   ctx.body = { success: true, data: db.buddyNudges };
+});
+
+router.get('/admin/buddy-reports', requireAdmin, async (ctx) => {
+  ctx.body = { success: true, data: await adminListBuddyReports() };
 });
 
 router.get('/admin/checkins', requireAdmin, async (ctx) => {

@@ -33,6 +33,7 @@ export interface User {
   buddyId?: string;
   membership?: UserMembership;
   blockedBuddyIds: string[];
+  buddyReports: BuddyReport[];
   dataDeletedAt?: string;
   createdAt: string;
   updatedAt: string;
@@ -121,6 +122,13 @@ export interface BuddyNudge {
   clickedAt?: string;
 }
 
+export interface BuddyReport {
+  id: string;
+  buddyUserId: string;
+  reason: string;
+  createdAt: string;
+}
+
 export interface ReminderEvent {
   id: string;
   userId: string;
@@ -171,6 +179,7 @@ export interface DatabaseState {
   rescuePlans: RescuePlan[];
   buddyRelations: BuddyRelation[];
   buddyNudges: BuddyNudge[];
+  buddyReports: Array<BuddyReport & { userId: string; relationId?: string }>;
   reminderEvents: ReminderEvent[];
   orders: Order[];
   config: AppConfig;

@@ -26,6 +26,7 @@ export const api = {
       request('/auth/miniprogram-login', 'POST', { openId, userInfo: { nickname } }),
     profile: () => request('/auth/profile'),
     saveProfile: (data: any) => request('/profile', 'POST', data),
+    updateReminders: (data: any) => request('/profile/reminders', 'PUT', data),
     deleteData: () => request('/profile/data', 'DELETE'),
   },
   tasks: {
@@ -44,6 +45,7 @@ export const api = {
     invite: () => request('/buddies/invite', 'POST'),
     accept: (inviteCode: string) => request('/buddies/accept', 'POST', { inviteCode }),
     unbind: () => request('/buddies/me', 'DELETE'),
+    report: (reason: string) => request('/buddies/report', 'POST', { reason }),
     card: (toUserId: string, cardType: string) => request('/buddies/cards', 'POST', { toUserId, cardType }),
   },
   review: {

@@ -46,6 +46,14 @@
             <el-table-column prop="sentAt" label="发送时间" min-width="180" />
           </el-table>
         </el-tab-pane>
+        <el-tab-pane label="举报拉黑">
+          <el-table :data="reports" height="520">
+            <el-table-column prop="user.nickname" label="举报用户" width="150" />
+            <el-table-column prop="buddy.nickname" label="被举报搭子" width="150" />
+            <el-table-column prop="reason" label="原因" min-width="260" />
+            <el-table-column prop="createdAt" label="时间" width="190" />
+          </el-table>
+        </el-tab-pane>
       </el-tabs>
     </div>
   </div>
@@ -58,13 +66,15 @@ import { api } from '@/api';
 
 const relations = ref<any[]>([]);
 const nudges = ref<any[]>([]);
+const reports = ref<any[]>([]);
 const activeCount = computed(() => relations.value.filter((item) => item.status === 'active').length);
 const pendingCount = computed(() => relations.value.filter((item) => item.status === 'pending').length);
 
 async function load() {
-  const [r, n]: any[] = await Promise.all([api.buddies.list(), api.buddies.nudges()]);
+  const [r, n, p]: any[] = await Promise.all([api.buddies.list(), api.buddies.nudges(), api.buddies.reports()]);
   relations.value = r.data;
   nudges.value = n.data;
+  reports.value = p.data;
 }
 
 onMounted(load);

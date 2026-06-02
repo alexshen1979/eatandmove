@@ -13,6 +13,7 @@
           <button class="plain-btn" @click="copyInvite">复制邀请</button>
           <button class="danger-btn" @click="unbind">解绑搭子</button>
         </view>
+        <button class="danger-btn report-btn" @click="report">举报并拉黑搭子</button>
       </template>
       <template v-else>
         <text class="section-title">7 天挑战需要一个拉你回来的人</text>
@@ -112,6 +113,12 @@ async function unbind() {
   await load();
 }
 
+async function report() {
+  await api.buddies.report('固定支持卡仍造成不适或骚扰');
+  uni.showToast({ title: '已举报并拉黑' });
+  await load();
+}
+
 async function sendCard(card: string) {
   const relation = info.value?.relation;
   const me = store.user?.id;
@@ -136,6 +143,10 @@ async function sendCard(card: string) {
 
 .actions {
   margin-top: 22rpx;
+}
+
+.report-btn {
+  margin-top: 16rpx;
 }
 
 .plans {

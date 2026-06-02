@@ -27,6 +27,7 @@ export async function loginOrCreateUser(payload: { openId?: string; nickname?: s
       openId,
       nickname: payload.nickname || '吃了别躺用户',
       profileCompleted: false,
+      buddyReports: [],
       blockedBuddyIds: [],
       createdAt: now,
       updatedAt: now,
@@ -54,6 +55,19 @@ export async function upsertProfile(userId: string, profile: UserProfile) {
   const task = await ensureTodayTaskForUser(db, user);
   await store.save();
   return { user, task };
+}
+
+export async function updateReminderSettings(
+  userId: string,
+  payload: Partial<Pick<UserProfile, 'reminderTime' | 'buddyReminderEnabled' | 'mealReminderEnabled'>>,
+) {
+  const db = await store.load();
+  const user = findUser(db, userId);
+  if (!user.profile) throw new AppError('请先完成建档');
+  user.profile = { ...user.profile, ...payload };
+  user.updatedAt = nowIso();
+  await store.save();
+  return user;
 }
 
 export async function ensureTodayTask(userId: string, date = todayKey()) {
@@ -225,6 +239,39 @@ export async function unbindBuddy(userId: string) {
   return relations;
 }
 
+export async function reportBuddy(userId: string, reason: string) {
+  const db = await store.load();
+  const user = findUser(db, userId);
+  const relation = db.buddyRelations.find(
+    (item) => item.status === 'active' && (item.userId === userId || item.buddyUserId === userId),
+  );
+  if (!relation) throw new AppError('当前没有可举报的搭子关系', 404);
+  const buddyUserId = relation.userId === userId ? relation.buddyUserId : relation.userId;
+  const report = {
+    id: id('report'),
+    userId,
+    relationId: relation.id,
+    buddyUserId,
+    reason,
+    createdAt: nowIso(),
+  };
+  user.buddyReports = user.buddyReports || [];
+  user.buddyReports.push({
+    id: report.id,
+    buddyUserId,
+    reason,
+    createdAt: report.createdAt,
+  });
+  user.blockedBuddyIds = Array.from(new Set([...(user.blockedBuddyIds || []), buddyUserId]));
+  relation.status = 'blocked';
+  relation.reminderEnabled = false;
+  relation.updatedAt = nowIso();
+  if (relation.userId === userId) user.buddyId = undefined;
+  db.buddyReports.push(report);
+  await store.save();
+  return report;
+}
+
 export async function sendSupportCard(fromUserId: string, toUserId: string, cardType: string) {
   const db = await store.load();
   findUser(db, fromUserId);
@@ -354,10 +401,11 @@ export async function review7Days(userId: string, endDate = todayKey()) {
   };
 }
 
-export async function runReminderCheck(date = todayKey()) {
+export async function runReminderCheck(date = todayKey(), reminderTime?: string) {
   const db = await store.load();
   const created = [];
   for (const user of db.users.filter((item) => item.profileCompleted && !item.dataDeletedAt)) {
+    if (reminderTime && (user.profile?.reminderTime || db.config.defaultReminderTime) !== reminderTime) continue;
     const task = await ensureTodayTaskForUser(db, user, date);
     if (task.mouthStatus === 'pending' || task.legStatus === 'pending') {
       const userEvent = {
@@ -453,6 +501,17 @@ export async function adminState() {
   return store.load();
 }
 
+export async function adminListBuddyReports() {
+  const db = await store.load();
+  return db.buddyReports
+    .map((report) => ({
+      ...report,
+      user: publicUser(findUser(db, report.userId)),
+      buddy: publicUser(findUser(db, report.buddyUserId)),
+    }))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export async function adminUpsertTaskTemplate(template: Partial<TaskTemplate> & Pick<TaskTemplate, 'type' | 'title' | 'content'>) {
   const db = await store.load();
   const now = nowIso();
@@ -485,6 +544,8 @@ export async function adminDeleteTaskTemplate(templateId: string) {
 function findUser(db: DatabaseState, userId: string) {
   const user = db.users.find((item) => item.id === userId);
   if (!user) throw new AppError('用户不存在', 404);
+  user.blockedBuddyIds = user.blockedBuddyIds || [];
+  user.buddyReports = user.buddyReports || [];
   return user;
 }
 
