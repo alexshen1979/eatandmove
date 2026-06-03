@@ -2,7 +2,7 @@
   "name": "eatandmove-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "吃了别躺 - 后端服务",
+  "description": "吃完就躺 - 饭后健康社交极简工具后端服务",
   "main": "dist/app.js",
   "scripts": {
     "dev": "node --watch --import tsx src/app.ts",

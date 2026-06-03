@@ -38,7 +38,7 @@ beforeEach(async () => {
   await store.resetForTest(createInitialState());
 });
 
-describe('吃了别躺 MVP API', () => {
+describe('吃完就躺 MVP API', () => {
   it('完成建档后立即生成今日任务', async () => {
     const token = await login('u_profile');
     const res = await profile(token);
@@ -183,7 +183,7 @@ describe('吃了别躺 MVP API', () => {
 
     const review = await request(app).get('/api/v1/review/7-days').set('Authorization', `Bearer ${token}`);
     expect(review.status).toBe(200);
-    expect(review.body.data.summary).toContain('吃了没躺');
+    expect(review.body.data.summary).toContain('吃完没躺');
 
     const admin = await request(app)
       .post('/api/v1/admin/admins/login')

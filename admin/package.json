@@ -2,7 +2,7 @@
   "name": "eatandmove-admin",
   "version": "0.1.0",
   "private": true,
-  "description": "吃了别躺 - 管理后台",
+  "description": "吃完就躺 - 饭后健康社交极简工具管理后台",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vue-tsc && vite build",

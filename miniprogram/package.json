@@ -2,7 +2,7 @@
   "name": "eatandmove-miniprogram",
   "version": "0.1.0",
   "private": true,
-  "description": "吃了别躺 - 微信小程序",
+  "description": "吃完就躺 - 饭后健康社交极简微信小程序",
   "scripts": {
     "dev:mp-weixin": "uni -p mp-weixin",
     "build:mp-weixin": "uni build -p mp-weixin"

@@ -35,7 +35,7 @@ export const useUserStore = defineStore('user', {
       }
     },
     async login() {
-      const res: any = await api.auth.login(localOpenId(), '吃了别躺用户');
+      const res: any = await api.auth.login(localOpenId(), '吃完就躺用户');
       this.token = res.data.token;
       this.user = res.data.user;
       uni.setStorageSync('token', this.token);

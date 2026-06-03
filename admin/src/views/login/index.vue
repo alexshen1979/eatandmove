@@ -4,8 +4,8 @@
       <div class="brand">
         <div class="mark">吃</div>
         <div>
-          <h1>吃了别躺</h1>
-          <p>管理后台</p>
+          <h1>吃完就躺</h1>
+          <p>饭后 10 分钟，先别躺，走两步。</p>
         </div>
       </div>
       <el-form class="login-form" :model="form" @submit.prevent>

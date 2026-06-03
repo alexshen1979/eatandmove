@@ -2,8 +2,8 @@
   <view class="page">
     <view class="top">
       <view>
-        <text class="kicker">懒人减脂搭子</text>
-        <text class="title">吃了别躺</text>
+        <text class="kicker">饭后 10 分钟，先别躺，走两步</text>
+        <text class="title">吃完就躺</text>
       </view>
       <button class="plain-mini" @click="goProfile">我的</button>
     </view>
@@ -106,7 +106,7 @@ async function markMouthSteady() {
 async function markLegMoved() {
   const res: any = await api.tasks.checkin({ legStatus: 'moved' });
   task.value = res.data;
-  uni.showToast({ title: '吃了没躺' });
+  uni.showToast({ title: '吃完没躺' });
 }
 
 function goRescue(trigger: string, mark: string) {

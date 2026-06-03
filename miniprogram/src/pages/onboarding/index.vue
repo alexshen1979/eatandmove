@@ -1,8 +1,8 @@
 <template>
   <view class="page onboarding">
     <view class="hero">
-      <text class="title">管不住嘴没关系，吃了别躺。</text>
-      <text class="muted">不用健身房，不算卡路里。每天只管两件事：吃别失控，吃了别躺。</text>
+      <text class="title">吃完就躺</text>
+      <text class="muted">饭后 10 分钟，先别躺，走两步。找个搭子，把每天的小动作拽回来。</text>
     </view>
 
     <view class="card form">
@@ -80,7 +80,7 @@ const scenes = [
 const goals = ['先坚持 7 天', '先少吃夜宵', '先减少奶茶', '先饭后走路'];
 
 const form = reactive<any>({
-  nickname: store.user?.nickname || '吃了别躺用户',
+  nickname: store.user?.nickname || '吃完就躺用户',
   height: undefined,
   weight: undefined,
   waist: undefined,

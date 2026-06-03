@@ -12,7 +12,7 @@
       </view>
       <view>
         <text>{{ review.noLyingDays }}</text>
-        <text>吃了没躺</text>
+        <text>吃完没躺</text>
       </view>
       <view>
         <text>{{ review.rescuedCount }}</text>

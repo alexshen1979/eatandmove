@@ -3,7 +3,7 @@
     <view class="profile-head">
       <view class="avatar">{{ initial }}</view>
       <view>
-        <text class="name">{{ store.user?.nickname || '吃了别躺用户' }}</text>
+        <text class="name">{{ store.user?.nickname || '吃完就躺用户' }}</text>
         <text class="muted">{{ store.isProfiled ? '已完成建档' : '未建档' }}</text>
       </view>
     </view>

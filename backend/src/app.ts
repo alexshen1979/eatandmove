@@ -24,7 +24,7 @@ const isDirectRun = Boolean(process.argv[1]?.endsWith('/src/app.ts') || process.
 if (process.env.NODE_ENV !== 'test' && isDirectRun) {
   const app = createApp();
   app.listen(config.port, () => {
-    console.log(`吃了别躺后端服务已启动：http://localhost:${config.port}`);
+    console.log(`吃完就躺后端服务已启动：http://localhost:${config.port}`);
     startScheduler();
   });
 }

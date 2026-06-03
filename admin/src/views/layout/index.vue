@@ -3,7 +3,7 @@
     <aside class="side">
       <div class="logo">
         <span>吃</span>
-        <strong>吃了别躺</strong>
+        <strong>吃完就躺</strong>
       </div>
       <nav>
         <router-link v-for="item in menu" :key="item.path" :to="item.path">
@@ -16,7 +16,7 @@
       <header class="top">
         <div>
           <strong>{{ currentTitle }}</strong>
-          <span>懒人减脂搭子 MVP</span>
+          <span>饭后健康社交极简工具 MVP</span>
         </div>
         <el-button :icon="SwitchButton" @click="logout">退出</el-button>
       </header>

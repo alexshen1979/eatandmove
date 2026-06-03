@@ -2,7 +2,7 @@
   "name": "eatandmove",
   "version": "0.1.0",
   "private": true,
-  "description": "吃了别躺 - 微信小程序与管理后台 MVP",
+  "description": "吃完就躺 - 饭后健康社交极简工具 MVP",
   "scripts": {
     "dev:backend": "npm --prefix backend run dev",
     "dev:admin": "npm --prefix admin run dev",

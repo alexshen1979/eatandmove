@@ -1,7 +1,7 @@
 {
-  "name": "吃了别躺",
+  "name": "吃完就躺",
   "appid": "__UNI__EATMOVE",
-  "description": "懒人减脂搭子",
+  "description": "饭后 10 分钟，先别躺，走两步。",
   "versionName": "0.1.0",
   "versionCode": "100",
   "mp-weixin": {

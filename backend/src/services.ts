@@ -25,7 +25,7 @@ export async function loginOrCreateUser(payload: { openId?: string; nickname?: s
     user = {
       id: id('user'),
       openId,
-      nickname: payload.nickname || '吃了别躺用户',
+      nickname: payload.nickname || '吃完就躺用户',
       profileCompleted: false,
       buddyReports: [],
       blockedBuddyIds: [],
@@ -615,7 +615,7 @@ function hasActiveMembership(user: User) {
 }
 
 function buildReviewCopy(mouthSteadyDays: number, noLyingDays: number, rescuedCount: number) {
-  if (noLyingDays > 0) return `这周你有 ${noLyingDays} 天吃了没躺，比从零开始强。`;
+  if (noLyingDays > 0) return `这周你有 ${noLyingDays} 天吃完没躺，比从零开始强。`;
   if (rescuedCount > 0) return `你救回来 ${rescuedCount} 次，这比直接放弃重要。`;
   return '这周先把一次打卡做回来，回来就算赢。';
 }
