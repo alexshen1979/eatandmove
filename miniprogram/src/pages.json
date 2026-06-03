@@ -45,8 +45,8 @@
   ],
   "tabBar": {
     "color": "#68796b",
-    "selectedColor": "#245c37",
-    "backgroundColor": "#ffffff",
+    "selectedColor": "#f05a3b",
+    "backgroundColor": "#fffdf8",
     "borderStyle": "white",
     "list": [
       {
@@ -74,7 +74,7 @@
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "吃完就躺",
-    "navigationBarBackgroundColor": "#f5f7f3",
-    "backgroundColor": "#f5f7f3"
+    "navigationBarBackgroundColor": "#fff0dc",
+    "backgroundColor": "#fff5e8"
   }
 }

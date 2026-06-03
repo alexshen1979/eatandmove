@@ -1,23 +1,47 @@
 <template>
-  <view class="page">
-    <view class="head">
-      <text class="title">找个人盯你一下</text>
-      <text class="muted">TA 看不到你的体重，只知道你今天有没有回来。</text>
+  <view class="page buddy-page">
+    <view class="buddy-hero">
+      <view>
+        <text class="eyebrow">搭子模式</text>
+        <text class="title">找个人把你从“躺”里拉一下。</text>
+        <text class="subtitle">TA 看不到体重，只能发固定支持卡。轻一点，才不会烦。</text>
+      </view>
+      <view class="avatar-pair">
+        <text>我</text>
+        <text>TA</text>
+      </view>
     </view>
 
-    <view class="card" v-if="info">
+    <view class="card relation-card" v-if="info">
       <template v-if="info.relation">
-        <text class="section-title">{{ info.relation.status === 'active' ? '搭子已绑定' : '邀请待接受' }}</text>
-        <text class="muted code">邀请码：{{ info.relation.inviteCode }}</text>
-        <view class="grid-two actions">
-          <button class="plain-btn" @click="copyInvite">复制邀请</button>
-          <button class="danger-btn" @click="unbind">解绑搭子</button>
+        <view class="relation-head">
+          <view>
+            <text class="section-kicker">{{ info.relation.status === 'active' ? '已组队' : '待加入' }}</text>
+            <text class="section-title">{{ info.relation.status === 'active' ? '搭子已经就位。' : '邀请已经生成。' }}</text>
+          </view>
+          <text :class="['relation-status', info.relation.status === 'active' ? 'active' : '']">
+            {{ info.relation.status === 'active' ? '在线拉回' : '等 TA 输入' }}
+          </text>
         </view>
-        <button class="danger-btn report-btn" @click="report">举报并拉黑搭子</button>
+
+        <view class="invite-box">
+          <text class="invite-label">邀请码</text>
+          <text class="invite-code">{{ info.relation.inviteCode }}</text>
+          <text class="muted">发给朋友，TA 在下面输入就能成为你的搭子。</text>
+        </view>
+
+        <view class="grid-two actions">
+          <button class="secondary-btn" @click="copyInvite">复制邀请码</button>
+          <button class="plain-btn" @click="unbind">解绑搭子</button>
+        </view>
+        <button class="danger-btn report-btn" @click="report">举报并拉黑</button>
       </template>
+
       <template v-else>
-        <text class="section-title">7 天挑战需要一个拉你回来的人</text>
-        <text class="muted">搭子不能自由输入，只能发送固定支持卡。</text>
+        <text class="section-kicker">开一个 7 天局</text>
+        <text class="section-title">让朋友每天只推你一下。</text>
+        <text class="muted card-copy">不是监督你变完美，只是在你吃完想躺时，把你叫回来。</text>
+
         <view v-if="!hasMembership" class="plans">
           <button
             v-for="plan in plans"
@@ -25,27 +49,37 @@
             class="plan"
             @click="buy(plan.id)"
           >
-            <text>{{ plan.name }}</text>
-            <text>￥{{ (plan.priceCents / 100).toFixed(0) }}</text>
+            <view>
+              <text class="plan-name">{{ plan.name }}</text>
+              <text class="plan-desc">{{ plan.description }}</text>
+            </view>
+            <text class="plan-price">￥{{ (plan.priceCents / 100).toFixed(0) }}</text>
           </button>
         </view>
-        <button class="primary-btn actions" @click="invite">邀请搭子</button>
+        <button class="primary-btn actions" @click="invite">生成搭子邀请码</button>
       </template>
     </view>
 
     <view class="card accept-card">
-      <text class="section-title">接受邀请</text>
-      <input v-model="inviteCode" placeholder="输入搭子邀请码" />
+      <text class="section-kicker">我来拉朋友</text>
+      <text class="section-title">输入 TA 的邀请码</text>
+      <input class="field-input" v-model="inviteCode" placeholder="比如 EAT123" />
       <button class="secondary-btn" @click="accept">确认成为搭子</button>
     </view>
 
-    <view class="card" v-if="info?.relation?.status === 'active'">
-      <text class="section-title">支持卡</text>
+    <view class="card support-panel" v-if="info?.relation?.status === 'active'">
+      <text class="section-kicker">支持卡</text>
+      <text class="section-title">不用组织语言，点一下就发。</text>
       <view class="cards">
-        <button v-for="card in info.supportCards" :key="card" class="plain-btn" @click="sendCard(card)">
+        <button v-for="card in info.supportCards" :key="card" class="support-card" @click="sendCard(card)">
           {{ card }}
         </button>
       </view>
+    </view>
+
+    <view class="soft-card rules-card">
+      <text class="rules-title">搭子边界</text>
+      <text class="muted">不展示体重，不开放自由聊天，不做羞辱式监督。只允许固定支持卡和未打卡提醒。</text>
     </view>
   </view>
 </template>
@@ -108,6 +142,7 @@ async function accept() {
   }
   await api.buddies.accept(inviteCode.value);
   uni.showToast({ title: '已成为搭子' });
+  inviteCode.value = '';
   await load();
 }
 
@@ -133,16 +168,135 @@ async function sendCard(card: string) {
 </script>
 
 <style scoped lang="scss">
-.head {
-  margin-bottom: 22rpx;
+.buddy-page {
+  padding-top: 20rpx;
+}
+
+.buddy-hero {
+  min-height: 292rpx;
+  padding: 30rpx;
+  display: flex;
+  justify-content: space-between;
+  gap: 22rpx;
+  border: 3rpx solid #1f2420;
+  border-radius: 18rpx;
+  background:
+    linear-gradient(135deg, #bff3d4 0%, #fffdf8 58%, #ffe06a 100%);
+  box-shadow: 0 10rpx 0 rgba(31, 36, 32, 0.14);
+}
+
+.eyebrow,
+.title,
+.subtitle {
+  display: block;
+}
+
+.eyebrow {
+  color: #cf422a;
+  font-size: 24rpx;
+  font-weight: 900;
 }
 
 .title {
-  display: block;
-  margin-bottom: 10rpx;
-  font-size: 46rpx;
+  margin-top: 10rpx;
+  color: #1f2420;
+  font-size: 42rpx;
+  line-height: 1.2;
   font-weight: 900;
-  color: #18361f;
+}
+
+.subtitle {
+  margin-top: 14rpx;
+  color: #344039;
+  font-size: 25rpx;
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+.avatar-pair {
+  width: 112rpx;
+  flex: 0 0 112rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  justify-content: center;
+
+  text {
+    width: 84rpx;
+    height: 84rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2rpx solid #1f2420;
+    border-radius: 16rpx;
+    background: #fffdf8;
+    color: #1f2420;
+    font-size: 26rpx;
+    font-weight: 900;
+
+    &:last-child {
+      align-self: flex-end;
+      background: #ffe1d7;
+    }
+  }
+}
+
+.relation-card,
+.accept-card,
+.support-panel,
+.rules-card {
+  margin-top: 22rpx;
+}
+
+.relation-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 18rpx;
+  align-items: flex-start;
+}
+
+.relation-status {
+  min-height: 48rpx;
+  padding: 0 16rpx;
+  display: flex;
+  align-items: center;
+  border-radius: 999rpx;
+  background: #ffe1d7;
+  color: #cf422a;
+  font-size: 22rpx;
+  font-weight: 900;
+
+  &.active {
+    background: #bff3d4;
+    color: #1f2420;
+  }
+}
+
+.invite-box {
+  margin-top: 22rpx;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  border: 2rpx dashed rgba(31, 36, 32, 0.32);
+  background: #fff8ef;
+}
+
+.invite-label,
+.invite-code {
+  display: block;
+}
+
+.invite-label {
+  color: #626d65;
+  font-size: 23rpx;
+  font-weight: 900;
+}
+
+.invite-code {
+  margin: 8rpx 0 10rpx;
+  color: #1f2420;
+  font-size: 48rpx;
+  line-height: 1.1;
+  font-weight: 900;
 }
 
 .actions {
@@ -150,52 +304,94 @@ async function sendCard(card: string) {
 }
 
 .report-btn {
-  margin-top: 16rpx;
+  margin-top: 14rpx;
+}
+
+.card-copy {
+  display: block;
+  margin-top: 12rpx;
 }
 
 .plans {
   display: flex;
   flex-direction: column;
   gap: 14rpx;
-  margin-top: 20rpx;
+  margin-top: 22rpx;
 }
 
 .plan {
-  min-height: 88rpx;
-  padding: 0 22rpx;
+  min-height: 118rpx;
+  padding: 18rpx 20rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-radius: 14rpx;
-  background: #fff7d8;
-  color: #243126;
-  font-size: 27rpx;
-  font-weight: 800;
+  gap: 16rpx;
+  border: 2rpx solid rgba(31, 36, 32, 0.16);
+  border-radius: 16rpx;
+  background: #fff8ef;
+  color: #1f2420;
+  text-align: left;
 }
 
-.code {
+.plan-name,
+.plan-desc,
+.plan-price {
   display: block;
-  margin-top: 16rpx;
+}
+
+.plan-name {
+  font-size: 28rpx;
+  font-weight: 900;
+}
+
+.plan-desc {
+  margin-top: 8rpx;
+  color: #626d65;
+  font-size: 22rpx;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.plan-price {
+  flex: 0 0 86rpx;
+  color: #f05a3b;
+  font-size: 34rpx;
+  font-weight: 900;
+  text-align: right;
 }
 
 .accept-card {
-  margin-top: 20rpx;
-
-  input {
-    min-height: 82rpx;
-    padding: 0 22rpx;
-    margin: 20rpx 0;
-    border: 2rpx solid #dfe8dd;
-    border-radius: 12rpx;
-    background: #f9fbf7;
-    font-size: 28rpx;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
 }
 
 .cards {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 14rpx;
   margin-top: 20rpx;
+}
+
+.support-card {
+  min-height: 76rpx;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #1f2420;
+  border-radius: 999rpx;
+  background: #fffdf8;
+  color: #1f2420;
+  font-size: 25rpx;
+  font-weight: 900;
+}
+
+.rules-title {
+  display: block;
+  margin-bottom: 8rpx;
+  color: #1f2420;
+  font-size: 28rpx;
+  font-weight: 900;
 }
 </style>
