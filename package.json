@@ -9,6 +9,7 @@
     "dev:miniprogram": "npm --prefix miniprogram run dev:mp-weixin",
     "build": "npm --prefix backend run build && npm --prefix admin run build && npm --prefix miniprogram run build:mp-weixin",
     "test": "npm --prefix backend test",
+    "self-test": "npm --prefix backend run self-test",
     "install:all": "npm install && npm --prefix backend install && npm --prefix admin install && npm --prefix miniprogram install"
   }
 }

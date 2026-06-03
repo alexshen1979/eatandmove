@@ -34,6 +34,9 @@
         <text class="date">{{ day.date }}</text>
         <text>{{ statusText(day.mouthStatus) }} / {{ statusText(day.legStatus) }}</text>
       </view>
+      <view v-if="review.days.length === 0" class="empty">
+        <text>还没有 7 天记录。先完成今天的两个小动作。</text>
+      </view>
     </view>
   </view>
 </template>
@@ -126,5 +129,15 @@ function statusText(status: string) {
 
 .date {
   color: #6d7b70;
+}
+
+.empty {
+  padding: 28rpx;
+  border-radius: 14rpx;
+  background: #fff;
+  border: 2rpx solid #dfe8dd;
+  color: #6d7b70;
+  font-size: 26rpx;
+  line-height: 1.5;
 }
 </style>

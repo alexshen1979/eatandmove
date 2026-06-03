@@ -35,6 +35,7 @@ npm run dev:miniprogram
 
 ```bash
 npm test
+npm run self-test
 npm run build
 ```
 

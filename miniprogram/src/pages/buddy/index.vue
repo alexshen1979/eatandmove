@@ -85,10 +85,14 @@ async function invite() {
 }
 
 async function buy(planId: string) {
-  const orderRes: any = await api.membership.createOrder(planId);
-  await api.membership.mockPay(orderRes.data.orderNo);
-  await store.refreshProfile();
-  uni.showToast({ title: '已开通监督' });
+  try {
+    const orderRes: any = await api.membership.createOrder(planId);
+    await api.membership.mockPay(orderRes.data.orderNo);
+    await store.refreshProfile();
+    uni.showToast({ title: '已开通监督' });
+  } catch (err: any) {
+    uni.showToast({ title: err.message || '开通失败', icon: 'none' });
+  }
 }
 
 function copyInvite() {
